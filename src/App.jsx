@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom"
 import Nav from "./components/Nav"
 import Footer from "./components/Footer"
 import CommandPalette from "./components/CommandPalette"
+import UIProvider from "./components/UIProvider"
 import Home from "./pages/Home"
 import ProjectDetail from "./pages/ProjectDetail"
 
@@ -22,11 +23,18 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [location.pathname])
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+    } else {
+      const id = location.hash.slice(1)
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+      }, 60)
+    }
+  }, [location.pathname, location.hash])
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <UIProvider>
       <Nav onOpenPalette={() => setPaletteOpen(true)} />
       <main className="flex-1">
         <Routes>
@@ -36,6 +44,6 @@ export default function App() {
       </main>
       <Footer />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-    </div>
+    </UIProvider>
   )
 }
